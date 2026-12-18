@@ -55,10 +55,10 @@ python honey.py logs --follow
 - `data/audit/events.jsonl` — audit příkazů řídicího CLI.
 - `reports/analysis-*.json` — souhrny Cowrie telemetrie.
 - `reports/audit-*.json` — export auditní historie.
-- Cowrie události jsou v pojmenovaném Docker volume `cowrie-data`.
+- Cowrie události jsou v pojmenovaném Docker volume `cowrie-data`; příkaz `analyze` je bezpečně kopíruje do lokálního cache `data/cowrie-logs/` přes Docker API (bez shellu v kontejneru).
 
 ## Lokální AI bez API billing
-Analýza funguje i bez LLM. Volitelná integrace používá lokální Ollama endpoint:
+Analýza funguje i bez LLM. Runtime nepoužívá žádné externí Python balíčky; instalace neprovádí pip download. Volitelná integrace používá lokální Ollama endpoint:
 ```dotenv
 OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
