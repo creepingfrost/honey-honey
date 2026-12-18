@@ -26,6 +26,32 @@ main{min-width:0;padding:0 26px 35px}.topbar{height:68px;display:flex;align-item
 @media(max-width:850px){.app{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:16px 8px}.brand{padding:2px 5px 22px}.brand-copy,.nav-label,.nav button span,.nav .count,.health{display:none}.brand-icon{margin:auto}.nav button{justify-content:center;padding:12px 5px}.side-bottom{display:none}main{padding:0 16px 25px}.topbar{margin:0 -16px;padding:0 16px}.grid-main{grid-template-columns:1fr}.grid-main>.panel:last-child{display:none}}
 @media(max-width:580px){.app{grid-template-columns:1fr}.sidebar{position:fixed;left:0;right:0;top:auto;bottom:0;height:61px;width:100%;padding:5px 8px;border-right:0;border-top:1px solid var(--line);background:#0b0c15ed}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around}.nav button{flex:1;padding:9px 2px}.nav button span{display:none}.nav button.active{box-shadow:inset 0 2px var(--purple)}main{padding:0 12px 82px}.topbar{height:57px;margin:0 -12px;padding:0 12px}.search{width:auto;flex:1}.key,.operator .op-copy{display:none}.hero{padding:20px 17px;min-height:132px}.hero-art{right:-170px}.hero-state{right:12px;bottom:9px}.metrics{grid-template-columns:repeat(2,1fr)}.metric:last-child{grid-column:span 2}.metric{padding:11px}.metric-value{font-size:23px}.modules{grid-template-columns:repeat(2,1fr)}.module{min-height:105px;padding:11px}.bottom-grid{grid-template-columns:1fr}.bottom-grid .panel:last-child{grid-column:auto}.world{height:170px}.ai-panel{right:10px;bottom:75px;width:min(310px,calc(100vw - 20px))}.section-head{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Planetarium / telemetry globe */
+.planet-page{display:none;animation:rise .35s ease both}.planet-page.active{display:block}
+.planet-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.planet-search{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;background:#101522;border:1px solid #30364e;border-radius:10px;padding:0 12px;height:40px}
+.planet-search input{background:none;border:0;outline:0;color:var(--text);width:100%;font-size:11px}
+.planet-select,.planet-action{height:40px;border:1px solid #30364e;background:#111522;color:#cbd2e9;border-radius:9px;padding:0 12px;font-size:10px}
+.planet-action{transition:.2s}.planet-action:hover{border-color:#a855f7;color:#fff;background:#a855f718}
+.planet-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,.72fr);gap:12px}
+.planet-stage{position:relative;min-height:580px;border:1px solid #29334b;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#102b46 0%,#09101e 42%,#070a13 76%);isolation:isolate}
+.planet-stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#263b5710 1px,transparent 1px),linear-gradient(90deg,#263b5710 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%);pointer-events:none}
+#planet-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#planet-canvas.dragging{cursor:grabbing}
+.planet-hud{position:absolute;z-index:2;pointer-events:none;font:9px "DM Mono";letter-spacing:.08em;color:#9eabc8}
+.planet-hud.top{top:16px;left:17px}.planet-hud.bottom{bottom:15px;left:17px;display:flex;gap:14px;flex-wrap:wrap}
+.planet-live{color:#51e3a8}.planet-legend{position:absolute;right:15px;top:15px;z-index:2;display:grid;gap:7px;background:#090e1ac9;border:1px solid #34405a;border-radius:10px;padding:10px 12px;font:9px "DM Mono";color:#c3cbe0;backdrop-filter:blur(12px)}
+.legend-row{display:flex;align-items:center;gap:7px}.legend-dot{width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 8px var(--dot)}
+.planet-zoom{position:absolute;right:15px;bottom:15px;z-index:2;display:grid;gap:6px}.planet-zoom button{width:34px;height:34px;border:1px solid #34405a;border-radius:9px;background:#0b1120dd;color:#e5e9fb;font-size:17px}
+.planet-side{display:grid;align-content:start;gap:12px}.planet-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.planet-stat .metric{animation:none;padding:12px}.planet-stat .metric-value{font-size:21px}
+.planet-info{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#131827,#0d111b);padding:14px;min-height:132px}
+.planet-info h3{margin:0 0 10px;font-size:11px}.planet-info p{margin:0;color:#9ea8c3;font-size:10px;line-height:1.65}
+.device-list{display:grid;gap:0}.device-row{padding:10px 0;border-bottom:1px solid #242a3d;display:grid;grid-template-columns:8px 1fr auto;gap:9px;align-items:center;cursor:pointer}.device-row:last-child{border:0}.device-row:hover strong{color:#d5a5ff}.device-row strong{display:block;font-size:10px}.device-row small{display:block;color:#8791ad;font:9px "DM Mono";margin-top:4px}.device-row em{font:8px "DM Mono";font-style:normal;color:#d4a2ff}
+.planet-note{font-size:9px;color:#7f8ba8;line-height:1.6;border-left:2px solid #a855f7;padding-left:10px}
+.planet-empty{padding:20px;text-align:center;color:#8f9ab6;font-size:10px}
+@media(max-width:980px){.planet-layout{grid-template-columns:1fr}.planet-stage{min-height:500px}.planet-side{grid-template-columns:1fr 1fr}.planet-side>.panel:last-child{grid-column:span 2}}
+@media(max-width:580px){.planet-stage{min-height:420px}.planet-side{grid-template-columns:1fr}.planet-side>.panel:last-child{grid-column:auto}.planet-legend{top:auto;bottom:55px;right:10px}.planet-hud.bottom{max-width:65%;gap:7px}}
 </style>
 </head>
 <body>
@@ -50,6 +76,7 @@ main{min-width:0;padding:0 26px 35px}.topbar{height:68px;display:flex;align-item
     <button data-page="AI Agent Command"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m10.5 7.5-4 8.5m7-8.5 4 8.5M8 19h8"/></svg><span>AI Agent Command</span><b class="count">8</b></button>
     <button data-page="Reporting Studio"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h7"/></svg><span>Reporting Studio</span></button>
     <button data-page="Labs & Environments"><svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M8 16h8"/></svg><span>Labs & Environments</span></button>
+    <button data-page="Planetární observatoř"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>Planetární observatoř</span><b class="count">3D</b></button>
     <button data-page="Wireless Lab"><svg viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 11a10 10 0 0 1 14 0m-11 3a5 5 0 0 1 8 0m-4 4h.01"/><path d="M12 18v3"/></svg><span>Wireless Lab</span><b class="count">NEW</b></button>
     <button data-page="Integrations"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8 8 3 7m5-7-3 7m-4-9h6"/></svg><span>Integrations</span></button>
     <button data-page="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8 8 0 0 1-1.7-1l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8 8 0 0 1 1.7 1l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 2z"/></svg><span>Settings</span></button>
@@ -99,6 +126,34 @@ main{min-width:0;padding:0 26px 35px}.topbar{height:68px;display:flex;align-item
 <div class="panel"><div class="panel-head"><h3>Rychlé akce</h3><small class="muted">LOKÁLNÍ NÁHLED</small></div><div class="panel-body quick">
 <button data-action="Spustit kontrolu prostředí"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>Kontrola</button><button data-action="Otevřít Deception Core"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/></svg>Deception</button><button data-action="Vytvořit report"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg>Report</button></div></div>
 </section>
+
+<section class="planet-page" id="planet-page">
+  <div class="section-head"><div><div class="eyebrow">GLOBAL TELEMETRY · GEOSPATIAL INTELLIGENCE</div><h2 style="font-size:21px;margin-top:6px">Planetární observatoř</h2><p class="muted" style="font-size:10px;margin:6px 0 0">Interaktivní 3D pohled na geografický kontext bezpečnostních událostí.</p></div><span class="chip">GLOBE ENGINE · PREVIEW</span></div>
+  <div class="planet-toolbar">
+    <label class="planet-search"><span class="muted">⌕</span><input id="planet-search" placeholder="Hledat IP, lokaci, zemi nebo region…"></label>
+    <select class="planet-select" id="planet-filter"><option value="all">Všechny události</option><option value="high">Vysoká závažnost</option><option value="medium">Střední závažnost</option><option value="low">Nízká závažnost</option></select>
+    <button class="planet-action" id="planet-reset">↺ Reset pohledu</button>
+    <button class="planet-action" id="planet-auto">◉ Auto rotace: ON</button>
+  </div>
+  <div class="planet-layout">
+    <div class="planet-stage" id="planet-stage">
+      <canvas id="planet-canvas" aria-label="Interaktivní 3D planeta s geografickými body událostí"></canvas>
+      <div class="planet-hud top"><span class="planet-live">● TELEMETRY VIEW</span><br><br>ORTHOGRAPHIC PROJECTION · WGS84 COORDINATES</div>
+      <div class="planet-legend"><div class="legend-row"><i class="legend-dot" style="--dot:#ff657d"></i>HIGH</div><div class="legend-row"><i class="legend-dot" style="--dot:#f4bd63"></i>MEDIUM</div><div class="legend-row"><i class="legend-dot" style="--dot:#51d9e8"></i>LOW / INFO</div><div class="legend-row"><i class="legend-dot" style="--dot:#a879ff"></i>SELECTED</div></div>
+      <div class="planet-hud bottom"><span id="planet-coords">LAT 00.000 · LON 00.000</span><span id="planet-zoom-label">ZOOM 1.0×</span><span>DRAG TO ROTATE · SCROLL TO ZOOM</span></div>
+      <div class="planet-zoom"><button id="planet-zoom-in" aria-label="Přiblížit">+</button><button id="planet-zoom-out" aria-label="Oddálit">−</button></div>
+    </div>
+    <div class="planet-side">
+      <div class="planet-stat">
+        <div class="metric" style="--accent:#56d9e8;--tint:#15343d"><div class="metric-top">Pozorování</div><div class="metric-value" id="planet-count">06</div><div class="metric-foot">zobrazené záznamy</div></div>
+        <div class="metric" style="--accent:#b47aff;--tint:#2a1c42"><div class="metric-top">Regiony</div><div class="metric-value" id="planet-regions">05</div><div class="metric-foot">unikátní oblasti</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>Vybraný záznam</h3><span class="live" id="planet-selected-status">ČEKÁ NA VÝBĚR</span></div><div class="panel-body" id="planet-detail"><div class="planet-empty">Vyber bod na planetě nebo záznam ze seznamu.</div></div></div>
+      <div class="panel"><div class="panel-head"><h3>Geografické události</h3><small class="muted" id="planet-list-count">06 ZÁZNAMŮ</small></div><div class="panel-body"><div class="device-list" id="planet-device-list"></div></div></div>
+      <div class="planet-note">Geolokace IP adres je pouze přibližná (typicky město/region nebo poskytovatel). Nejde o GPS ani identifikaci fyzického zařízení. Aktuální body jsou syntetická demo data, nikoli živé útoky.</div>
+    </div>
+  </div>
+</section>
 </main>
 </div>
 <aside class="ai-panel" id="ai-panel"><div class="ai-head"><strong>✦ SENTINEL AI COPILOT</strong><button class="icon-btn" id="ai-close">×</button></div><div class="ai-content"><div class="ai-message">Jsem připravený pomáhat s analýzou událostí, deception telemetry a bezpečnostními úlohami. Toto rozhraní zatím běží v režimu UI preview.</div><div class="ai-suggestions"><button>Analyzovat události</button><button>Otevřít Deception Core</button><button>Připravit report</button></div><div class="ai-input"><input id="ai-input" placeholder="Zadej požadavek…"><button id="ai-send">→</button></div></div></aside>
@@ -109,7 +164,7 @@ function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTime
 const statuses=['Inicializuji bezpečnostní moduly…','Načítám pracovní prostředí…','Připravuji rozhraní Sentinel…','Workspace připraven'];
 let si=0;const statusTimer=setInterval(()=>{if(si<statuses.length-1)$('#load-status').textContent=statuses[++si]},390);
 window.addEventListener('load',()=>setTimeout(()=>{clearInterval(statusTimer);$('#load-status').textContent=statuses[3];$('#loader').classList.add('done');$('#app').classList.add('ready')},1750));
-function openPage(name){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));notify('Pracovní modul: '+name+' · UI preview');}
+function openPage(name){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.getElementById('planet-page').classList.toggle('active',name==='Planetární observatoř');document.querySelectorAll('main>section:not(#planet-page)').forEach(s=>s.style.display=name==='Planetární observatoř'?'none':'');if(name!=='Planetární observatoř')notify('Pracovní modul: '+name+' · UI preview');}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
 $('#ai-toggle').addEventListener('click',()=>$('#ai-panel').classList.toggle('open'));$('#ai-close').addEventListener('click',()=>$('#ai-panel').classList.remove('open'));
 $('#alerts').addEventListener('click',()=>notify('Upozornění jsou v této verzi ukázková.'));
@@ -120,5 +175,73 @@ $('#ai-send').addEventListener('click',sendAI);$('#ai-input').addEventListener('
 document.querySelectorAll('.ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{notify(b.textContent+' · AI backend zatím není připojen.');}));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#global-search').focus();}if(e.key==='Escape')$('#ai-panel').classList.remove('open')});
 $('#global-search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){const q=e.target.value.toLowerCase();const found=[...document.querySelectorAll('.module')].find(x=>x.textContent.toLowerCase().includes(q));if(found)openPage(found.dataset.page);else notify('Žádný modul neodpovídá hledání.');}});
+
+/* Lightweight offline globe renderer. Coordinates are illustrative until a trusted GeoIP feed is connected. */
+(()=>{
+ const canvas=document.getElementById('planet-canvas'); if(!canvas)return;
+ const ctx=canvas.getContext('2d'); const stage=document.getElementById('planet-stage');
+ const $=id=>document.getElementById(id);
+ const events=[
+  {id:'EVT-1042',ip:'198.51.100.27',city:'Frankfurt',country:'Německo',region:'Evropa',lat:50.11,lon:8.68,severity:'high',kind:'SSH login attempts',time:'před 12 s',asn:'AS-DEMO-01',note:'Opakované neúspěšné přihlášení do SSH decoy.'},
+  {id:'EVT-1038',ip:'203.0.113.44',city:'Amsterdam',country:'Nizozemsko',region:'Evropa',lat:52.37,lon:4.90,severity:'medium',kind:'Service probing',time:'před 38 s',asn:'AS-DEMO-02',note:'Sekvence požadavků na emulované služby.'},
+  {id:'EVT-1033',ip:'192.0.2.81',city:'Singapore',country:'Singapur',region:'Asie',lat:1.35,lon:103.82,severity:'high',kind:'Credential probing',time:'před 2 min',asn:'AS-DEMO-03',note:'Testovací přístupové pokusy; syntetický záznam.'},
+  {id:'EVT-1029',ip:'198.51.100.91',city:'Tokyo',country:'Japonsko',region:'Asie',lat:35.68,lon:139.69,severity:'low',kind:'Recon observation',time:'před 4 min',asn:'AS-DEMO-04',note:'Pozorování síťové aktivity bez potvrzeného incidentu.'},
+  {id:'EVT-1021',ip:'203.0.113.16',city:'New York',country:'USA',region:'Amerika',lat:40.71,lon:-74.00,severity:'medium',kind:'SSH interaction',time:'před 7 min',asn:'AS-DEMO-05',note:'Interakce se syntetickou SSH návnadou.'},
+  {id:'EVT-1014',ip:'192.0.2.66',city:'São Paulo',country:'Brazílie',region:'Amerika',lat:-23.55,lon:-46.63,severity:'low',kind:'Port scan signal',time:'před 11 min',asn:'AS-DEMO-06',note:'Ilustrační signál skenování portů.'}
+ ];
+ let width=0,height=0,dpr=1,lon0=-18,lat0=12,zoom=1,auto=true,last=0,selected=null,drag=null,filtered=events;
+ const colors={high:'#ff657d',medium:'#f4bd63',low:'#51d9e8'};
+ const land=[
+  [[-168,72],[-145,68],[-130,55],[-124,48],[-125,39],[-117,32],[-108,28],[-97,19],[-86,16],[-82,9],[-78,8],[-80,20],[-90,23],[-97,28],[-105,31],[-112,40],[-120,49],[-130,55],[-140,60],[-154,63],[-168,72]],
+  [[-81,12],[-73,9],[-65,3],[-59,-5],[-52,-15],[-48,-23],[-54,-34],[-62,-43],[-69,-55],[-75,-50],[-72,-35],[-77,-20],[-81,-5],[-81,12]],
+  [[-10,72],[5,70],[20,65],[35,58],[50,56],[63,53],[80,55],[100,52],[120,48],[140,52],[160,60],[178,55],[170,43],[150,35],[135,30],[125,20],[110,5],[100,0],[90,8],[80,7],[70,20],[60,25],[50,30],[40,38],[30,42],[20,38],[10,35],[0,42],[-10,48],[-15,60],[-10,72]],
+  [[-17,35],[-5,37],[10,35],[25,32],[35,20],[42,8],[50,-5],[40,-18],[32,-30],[20,-35],[12,-28],[5,-5],[-5,5],[-15,15],[-17,35]],
+  [[112,-11],[130,-10],[145,-15],[153,-25],[145,-39],[130,-35],[115,-25],[112,-11]],
+  [[-52,82],[-25,78],[-18,68],[-35,58],[-48,60],[-55,70],[-52,82]],
+  [[47,-13],[50,-17],[49,-25],[45,-22],[47,-13]]
+ ];
+ function resize(){const r=stage.getBoundingClientRect();width=r.width;height=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+ function project(lon,lat){const l=(lon-lon0)*Math.PI/180,p=lat*Math.PI/180,p0=lat0*Math.PI/180;const x=Math.cos(p)*Math.sin(l),y=Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l),z=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l);return {x:width/2+x*R(),y:height/2-y*R(),z};}
+ function R(){return Math.min(width*.39,height*.405)*zoom;}
+ function visible(lon,lat){return project(lon,lat).z>-.015;}
+ function draw(){ctx.clearRect(0,0,width,height);const cx=width/2,cy=height/2,r=R();
+  const glow=ctx.createRadialGradient(cx-r*.25,cy-r*.35,r*.05,cx,cy,r*1.25);glow.addColorStop(0,'#1d5a83');glow.addColorStop(.55,'#0c2945');glow.addColorStop(.83,'#09172a');glow.addColorStop(1,'#050a14');
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=glow;ctx.shadowColor='#36a9ed';ctx.shadowBlur=35;ctx.fill();ctx.shadowBlur=0;ctx.clip();
+  // Subtle night-side gradient
+  const shade=ctx.createLinearGradient(cx-r,cy-r*.2,cx+r,cy+r*.2);shade.addColorStop(0,'#020713aa');shade.addColorStop(.45,'#02071300');shade.addColorStop(1,'#02071388');ctx.fillStyle=shade;ctx.fillRect(cx-r,cy-r,2*r,2*r);
+  // latitude and longitude graticule
+  ctx.lineWidth=.55;ctx.strokeStyle='#7db8db25';
+  for(let lat=-60;lat<=60;lat+=20){ctx.beginPath();for(let lon=-180;lon<=180;lon+=3){const q=project(lon,lat);if(q.z>=0){if(lon===-180)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);}}ctx.stroke();}
+  for(let lon=-180;lon<180;lon+=20){ctx.beginPath();let started=false;for(let lat=-89;lat<=89;lat+=2){const q=project(lon,lat);if(q.z>=0){if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);}else started=false;}ctx.stroke();}
+  // continent silhouettes
+  for(const poly of land){ctx.beginPath();let started=false;for(const [lo,la] of poly){const q=project(lo,la);if(q.z>0){if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);}else started=false;}ctx.closePath();ctx.fillStyle='#2c6070';ctx.globalAlpha=.72;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#66c5cf88';ctx.lineWidth=.75;ctx.stroke();}
+  // tiny city-light texture on visible hemisphere
+  for(let i=0;i<130;i++){const lo=((i*137.508+lon0*0.2+540)%360)-180,la=Math.sin(i*12.989)*52;const q=project(lo,la);if(q.z>.18){ctx.fillStyle=i%4===0?'#f8dca8':'#78cfe7';ctx.globalAlpha=.18+q.z*.25;ctx.fillRect(q.x,q.y,1.2,1.2);}}
+  ctx.globalAlpha=1;
+  // event arcs between visible points, behind pins
+  const points=filtered.map(e=>({e,...project(e.lon,e.lat)})).filter(p=>p.z>0);
+  points.forEach((p,i)=>{if(i===0||points.length<2)return;const a=points[0];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+p.x)/2,(a.y+p.y)/2-Math.min(55,r*.18),p.x,p.y);ctx.setLineDash([3,5]);ctx.lineWidth=1;ctx.strokeStyle='#bd83ff77';ctx.stroke();ctx.setLineDash([]);});
+  ctx.restore();
+  // atmospheric rim
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#63c9f5aa';ctx.lineWidth=1.2;ctx.shadowColor='#36a9ed';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+  // markers, selected one always raised
+  for(const e of filtered){const q=project(e.lon,e.lat);if(q.z<=0)continue;const c=colors[e.severity];const pulse=1+Math.sin(performance.now()/380+e.lon)*.22;ctx.beginPath();ctx.arc(q.x,q.y,3.3*pulse,0,Math.PI*2);ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=13;ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(q.x,q.y,7*pulse,0,Math.PI*2);ctx.strokeStyle=c+'66';ctx.lineWidth=1;ctx.stroke();if(selected===e.id){ctx.beginPath();ctx.arc(q.x,q.y,12,0,Math.PI*2);ctx.strokeStyle='#c69aff';ctx.lineWidth=1.5;ctx.stroke();}}
+  if(auto&&!drag){lon0=(lon0+.025)%360;}
+ }
+ function tick(t){if(t-last>32){draw();last=t;}requestAnimationFrame(tick);}
+ function setZoom(v){zoom=Math.max(.78,Math.min(1.75,v));$('planet-zoom-label').textContent='ZOOM '+zoom.toFixed(1)+'×';}
+ function focus(e){selected=e.id;const d=$('planet-detail');$('planet-selected-status').textContent=e.severity.toUpperCase();d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px"><strong style="font-size:12px;color:#e8eaff">'+e.city+', '+e.country+'</strong><span class="tag" style="--sev:'+colors[e.severity]+'">'+e.severity.toUpperCase()+'</span></div><div class="mono" style="font-size:9px;color:#bba0ed;margin-bottom:9px">'+e.id+' · '+e.ip+'</div><p>'+e.kind+' · '+e.time+'</p><p style="margin-top:8px">'+e.note+'</p><p style="margin-top:8px">Region: '+e.region+' · Souřadnice: '+e.lat.toFixed(2)+', '+e.lon.toFixed(2)+'</p><p style="margin-top:5px">ASN: '+e.asn+' (demo)</p>';renderList();draw();}
+ function renderList(){const list=$('planet-device-list');list.innerHTML='';filtered.forEach(e=>{const row=document.createElement('div');row.className='device-row';row.innerHTML='<i class="event-mark" style="--sev:'+colors[e.severity]+';background:'+colors[e.severity]+'"></i><div><strong>'+e.city+', '+e.country+'</strong><small>'+e.ip+' · '+e.time+'</small></div><em>'+e.severity.toUpperCase()+'</em>';row.addEventListener('click',()=>focus(e));list.appendChild(row);});$('planet-count').textContent=String(filtered.length).padStart(2,'0');$('planet-regions').textContent=new Set(filtered.map(e=>e.region)).size.toString().padStart(2,'0');$('planet-list-count').textContent=filtered.length+' ZÁZNAMŮ';if(!filtered.length)list.innerHTML='<div class="planet-empty">Pro zadaný filtr nebyly nalezeny žádné události.</div>';}
+ function applyFilter(){const q=$('planet-search').value.toLowerCase(),f=$('planet-filter').value;filtered=events.filter(e=>(f==='all'||e.severity===f)&&[e.ip,e.city,e.country,e.region,e.id,e.kind].join(' ').toLowerCase().includes(q));if(selected&&!filtered.some(e=>e.id===selected)){selected=null;$('planet-detail').innerHTML='<div class="planet-empty">Vyber bod na planetě nebo záznam ze seznamu.</div>';$('planet-selected-status').textContent='ČEKÁ NA VÝBĚR';}renderList();draw();}
+ canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lon:lon0,lat:lat0};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');auto=false;$('planet-auto').textContent='◉ Auto rotace: OFF';});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;lon0=drag.lon-(e.clientX-drag.x)*.42;lat0=Math.max(-65,Math.min(65,drag.lat+(e.clientY-drag.y)*.32));$('planet-coords').textContent='LAT '+lat0.toFixed(2)+' · LON '+lon0.toFixed(2);});
+ canvas.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;canvas.classList.remove('dragging');drag=null;if(Math.hypot(dx,dy)<5){const x=e.offsetX,y=e.offsetY;let nearest=null,dist=20;filtered.forEach(ev=>{const q=project(ev.lon,ev.lat),d=Math.hypot(q.x-x,q.y-y);if(q.z>0&&d<dist){dist=d;nearest=ev;}});if(nearest)focus(nearest);}});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?.08:-.08));},{passive:false});
+ $('planet-zoom-in').addEventListener('click',()=>setZoom(zoom+.12));$('planet-zoom-out').addEventListener('click',()=>setZoom(zoom-.12));
+ $('planet-reset').addEventListener('click',()=>{lon0=-18;lat0=12;setZoom(1);auto=true;$('planet-auto').textContent='◉ Auto rotace: ON';});
+ $('planet-auto').addEventListener('click',()=>{auto=!auto;$('planet-auto').textContent='◉ Auto rotace: '+(auto?'ON':'OFF');});
+ $('planet-search').addEventListener('input',applyFilter);$('planet-filter').addEventListener('change',applyFilter);
+ window.addEventListener('resize',resize);resize();renderList();requestAnimationFrame(tick);
+})();
 </script>
 </body></html>
