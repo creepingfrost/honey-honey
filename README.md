@@ -81,6 +81,10 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Cyber News na planetární observatoři
+
+Planetární observatoř má samostatnou zpravodajskou vrstvu kybernetických incidentů: odlišné značky na globu, výběr bodu a redakční kartu se shrnutím, typem incidentu a stavem ověření. Aktuální položky jsou výhradně fiktivní UI ukázky; živé zpravodajské feedy a ověřování zdrojů zatím nejsou připojené. Geografický bod označuje pouze přibližnou lokalitu reportovaného incidentu, nikdy automaticky polohu útočníka.
+
 ## Exploit Intelligence & Defense Center
 
 České znalostní centrum pro zranitelnosti, exploit intelligence, ATT&CK, detekce a mitigace. Architektura ingestu, provenance, českých překladů a obranné prioritizace je v [docs/EXPLOIT-INTELLIGENCE-ARCHITECTURE.md](docs/EXPLOIT-INTELLIGENCE-ARCHITECTURE.md). UI obsahuje pouze metodické demo karty; živé zdroje a ochranný backend zatím nejsou připojené.
