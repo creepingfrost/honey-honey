@@ -81,6 +81,19 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Živá obranná CVE intelligence
+
+První read-only ingest je dostupný v `intel_feed.py`. Synchronizuje oficiální katalog CISA KEV a pro uvedená CVE dohledává EPSS od FIRST. Stahují se pouze strukturovaná metadata; PoC ani exploit kód se nestahuje ani nespouští.
+
+```bash
+python intel_feed.py sync
+python intel_feed.py status
+python intel_feed.py search "remote code"
+python -m unittest discover -s tests -v
+```
+
+Výstup se ukládá lokálně do `data/intel/vulnerabilities.json` (adresář data je ignorovaný Gitem). EPSS může být pro některé CVE nedostupné. Katalog KEV není úplným seznamem všech zranitelností ani všech aktivních útoků. Česká pole jsou záměrně označena jako nepřeložená, dokud neproběhne odborná lokalizace a kontrola. Modul zatím není napojený na UI ani na automatické plánování synchronizace.
+
 ## Cyber News na planetární observatoři
 
 Planetární observatoř má samostatnou zpravodajskou vrstvu kybernetických incidentů: odlišné značky na globu, výběr bodu a redakční kartu se shrnutím, typem incidentu a stavem ověření. Aktuální položky jsou výhradně fiktivní UI ukázky; živé zpravodajské feedy a ověřování zdrojů zatím nejsou připojené. Geografický bod označuje pouze přibližnou lokalitu reportovaného incidentu, nikdy automaticky polohu útočníka.
