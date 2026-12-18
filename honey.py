@@ -1,159 +1,330 @@
 #!/usr/bin/env python3
-"""Honey Honey portable controller: Termux, Linux and PowerShell 7."""
+"""Portable Honey Honey controller for Termux, Linux and PowerShell 7."""
 from __future__ import annotations
-import argparse, datetime as dt, json, os, shutil, subprocess, sys, urllib.request
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 ROOT = Path(__file__).resolve().parent
 ENV_FILE = ROOT / ".env"
+MAX_EVENT_FILES = 80
+MAX_EVENTS = 5000
+MAX_FILE_BYTES = 8 * 1024 * 1024
+LOOPBACK_BINDS = {"127.0.0.1", "::1", "localhost"}
 
-def now() -> str:
+
+def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat()
 
-def env_values() -> dict[str, str]:
-    result = {}
-    if ENV_FILE.exists():
-        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                result[k.strip()] = v.strip().strip('"').strip("'")
-    return result
 
-def config() -> dict[str, Any]:
-    try: import yaml
-    except ImportError as e: raise RuntimeError("Chybí PyYAML. Spusťte pip install -r requirements.txt.") from e
-    with (ROOT / "config/config.yaml").open(encoding="utf-8") as f: return yaml.safe_load(f) or {}
+def load_env() -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not ENV_FILE.exists():
+        return values
+    for raw in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
 
-def dirs():
-    audit = ROOT / "data/audit/events.jsonl"
+
+def ensure_dirs() -> tuple[Path, Path]:
+    audit = ROOT / "data" / "audit" / "events.jsonl"
     reports = ROOT / "reports"
-    audit.parent.mkdir(parents=True, exist_ok=True); reports.mkdir(parents=True, exist_ok=True)
+    audit.parent.mkdir(parents=True, exist_ok=True)
+    reports.mkdir(parents=True, exist_ok=True)
     return audit, reports
 
-def record(action: str, details=None):
-    audit, _ = dirs()
-    item = {"timestamp": now(), "action": action, "details": details or {},
-            "actor": os.environ.get("USERNAME") or os.environ.get("USER") or "local-user"}
-    with audit.open("a", encoding="utf-8") as f: f.write(json.dumps(item, ensure_ascii=False) + "\n")
 
-def compose(args: list[str], capture=False) -> int:
-    if not shutil.which("docker"): raise RuntimeError("Docker CLI nebylo nalezeno v PATH.")
-    cmd = ["docker", "compose", "-f", str(ROOT / "docker-compose.yml"), "--project-directory", str(ROOT), *args]
-    print("$ " + " ".join(cmd))
-    p = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=capture, check=False)
-    if capture:
-        if p.stdout: print(p.stdout, end="")
-        if p.stderr: print(p.stderr, end="", file=sys.stderr)
-    return p.returncode
+def audit(action: str, details: dict[str, Any] | None = None) -> None:
+    path, _ = ensure_dirs()
+    record = {
+        "timestamp": utc_now(),
+        "action": action,
+        "details": details or {},
+        "actor": os.environ.get("USERNAME") or os.environ.get("USER") or "local-user",
+    }
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-def doctor(_):
-    print("Honey Honey doctor")
-    print("Python:", sys.version.split()[0], "|", sys.platform)
-    if not shutil.which("docker"): print("[ERROR] Docker CLI nenalezen."); return 1
-    v = subprocess.run(["docker","compose","version"], text=True, capture_output=True)
-    if v.returncode: print("[ERROR] Docker Compose plugin není dostupný."); return 1
-    print("[OK]", (v.stdout or v.stderr).strip())
-    d = subprocess.run(["docker","info"], text=True, capture_output=True)
-    if d.returncode: print("[ERROR] Docker daemon není dostupný. Zkontrolujte Docker Desktop/context/DOCKER_HOST."); return 1
-    print("[OK] Docker daemon dostupný.")
+
+def docker_compose(args: list[str], *, capture: bool = False, timeout: int = 120) -> subprocess.CompletedProcess[str]:
+    docker = shutil.which("docker")
+    if not docker:
+        raise RuntimeError("Docker CLI nebylo nalezeno v PATH.")
+    command = [
+        docker, "compose", "--project-directory", str(ROOT),
+        "-f", str(ROOT / "docker-compose.yml"), *args,
+    ]
+    return subprocess.run(
+        command, cwd=ROOT, text=True, capture_output=capture,
+        check=False, timeout=timeout,
+    )
+
+
+def require_loopback() -> None:
+    bind = load_env().get("HONEYPOT_BIND", "127.0.0.1")
+    if bind not in LOOPBACK_BINDS:
+        raise RuntimeError(
+            f"Bind '{bind}' odmítnut. Výchozí verze povoluje pouze loopback "
+            "(127.0.0.1, ::1 nebo localhost)."
+        )
+
+
+def cmd_init(_: argparse.Namespace) -> int:
+    if not ENV_FILE.exists():
+        shutil.copyfile(ROOT / ".env.example", ENV_FILE)
+    ensure_dirs()
+    audit("init")
+    print("Lokální konfigurace a adresáře jsou připravené.")
     return 0
 
-def safe_bind():
-    bind = env_values().get("HONEYPOT_BIND", "127.0.0.1")
-    if bind not in ("127.0.0.1", "::1", "localhost"):
-        raise RuntimeError(f"Bind '{bind}' odmítnut: bezpečný režim povoluje pouze loopback.")
 
-def init(_):
-    if not ENV_FILE.exists(): shutil.copyfile(ROOT / ".env.example", ENV_FILE)
-    dirs(); record("init"); print("Konfigurace a lokální adresáře připraveny."); return 0
+def cmd_doctor(_: argparse.Namespace) -> int:
+    print(f"Honey Honey doctor | Python {sys.version.split()[0]} | {sys.platform}")
+    if sys.version_info < (3, 10):
+        print("[FAIL] Je vyžadován Python 3.10+.")
+        return 1
+    try:
+        version = docker_compose(["version"], capture=True, timeout=15)
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+        print(f"[FAIL] Docker Compose: {exc}")
+        return 1
+    if version.returncode:
+        print("[FAIL] Docker Compose plugin není dostupný.")
+        if version.stderr:
+            print(version.stderr.strip())
+        return 1
+    print("[OK] " + (version.stdout or version.stderr).strip())
+    try:
+        daemon = subprocess.run(
+            [shutil.which("docker") or "docker", "info"],
+            text=True, capture_output=True, check=False, timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"[FAIL] Docker daemon: {exc}")
+        return 1
+    if daemon.returncode:
+        print("[FAIL] Docker daemon není dostupný. Zkontrolujte Docker Desktop, context nebo DOCKER_HOST.")
+        return 1
+    print("[OK] Docker daemon je dostupný.")
+    try:
+        require_loopback()
+    except RuntimeError as exc:
+        print(f"[FAIL] Bezpečnostní konfigurace: {exc}")
+        return 1
+    print("[OK] Bind je omezen na loopback.")
+    audit("doctor", {"result": "ok"})
+    return 0
 
-def up(_):
-    safe_bind(); rc = compose(["up","-d","--remove-orphans"]); record("up", {"exit_code":rc}); return rc
 
-def down(_):
-    rc = compose(["down"]); record("down", {"exit_code":rc}); return rc
+def cmd_up(_: argparse.Namespace) -> int:
+    require_loopback()
+    result = docker_compose(["up", "-d", "--remove-orphans"])
+    audit("up", {"exit_code": result.returncode})
+    return result.returncode
 
-def status(_):
-    rc = compose(["ps"], True); record("status", {"exit_code":rc}); return rc
 
-def logs(args):
-    rc = compose(["logs", *(["--follow"] if args.follow else []), "cowrie"], False)
-    record("logs", {"follow":args.follow, "exit_code":rc}); return rc
+def cmd_down(_: argparse.Namespace) -> int:
+    result = docker_compose(["down"])
+    audit("down", {"exit_code": result.returncode})
+    return result.returncode
 
-def config_cmd(_):
-    cfg = config(); env = env_values()
-    print(json.dumps({"config":cfg, "environment":{
-        "HONEYPOT_BIND":env.get("HONEYPOT_BIND","127.0.0.1"),
-        "COWRIE_SSH_PORT":env.get("COWRIE_SSH_PORT","2222"),
-        "COWRIE_TELNET_PORT":env.get("COWRIE_TELNET_PORT","2223"),
-        "OLLAMA_MODEL":env.get("OLLAMA_MODEL","qwen2.5:7b")}}, indent=2, ensure_ascii=False))
-    record("config"); return 0
 
-def analyze(args):
-    find_cmd = ["docker","compose","-f",str(ROOT/"docker-compose.yml"),"exec","-T","cowrie",
-                "sh","-lc","find /cowrie/var/log/cowrie -type f"]
-    p = subprocess.run(find_cmd, cwd=ROOT, text=True, capture_output=True)
-    events=[]; warning=None
-    if p.returncode: warning="Cowrie logy zatím nejsou dostupné nebo kontejner neběží."
-    else:
-        for name in p.stdout.splitlines():
-            if not (name.endswith(".json") or name.endswith(".jsonl")): continue
-            cat=subprocess.run(["docker","compose","-f",str(ROOT/"docker-compose.yml"),"exec","-T","cowrie","cat",name],
-                               cwd=ROOT,text=True,capture_output=True)
-            for line in cat.stdout.splitlines():
-                try:
-                    obj=json.loads(line)
-                    if isinstance(obj,dict): events.append(obj)
-                except json.JSONDecodeError: pass
-    counts={}
-    for e in events:
-        k=str(e.get("eventid","unknown")); counts[k]=counts.get(k,0)+1
-    summary={"generated_at":now(),"events_parsed":len(events),"event_types":counts,
-             "sample_events":[{k:e.get(k) for k in ("eventid","src_ip","username","protocol","input","session") if k in e}
-                              for e in events[-30:]],"warning":warning}
-    if args.ollama and events:
-        env=env_values(); host=env.get("OLLAMA_HOST","http://127.0.0.1:11434").rstrip("/")
-        model=env.get("OLLAMA_MODEL","qwen2.5:7b")
-        prompt=("Jsi analytik honeypot telemetrie. Shrň dodaná metadata, vyhni se atribuci osob, "
-                "uveď limity a obranná doporučení. Vstup JSON:\n"+json.dumps(summary,ensure_ascii=False)[:18000])
-        req=urllib.request.Request(host+"/api/generate",data=json.dumps(
-            {"model":model,"prompt":prompt,"stream":False}).encode(),
-            headers={"Content-Type":"application/json"})
+def cmd_status(_: argparse.Namespace) -> int:
+    result = docker_compose(["ps"], capture=True)
+    print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    audit("status", {"exit_code": result.returncode})
+    return result.returncode
+
+
+def cmd_logs(args: argparse.Namespace) -> int:
+    result = docker_compose(
+        ["logs", *(["--follow"] if args.follow else []), "cowrie"],
+        timeout=24 * 60 * 60 if args.follow else 120,
+    )
+    audit("logs", {"follow": args.follow, "exit_code": result.returncode})
+    return result.returncode
+
+
+def parse_json_lines(content: str) -> list[dict[str, Any]]:
+    parsed: list[dict[str, Any]] = []
+    for line in content.splitlines():
         try:
-            with urllib.request.urlopen(req,timeout=90) as r: summary["local_llm_summary"]=json.loads(r.read()).get("response","")
-        except Exception as e: summary["local_llm_error"]=str(e)
-    _, report_dir=dirs()
-    out=report_dir/f"analysis-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-    out.write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
-    record("analyze",{"events":len(events),"ollama":args.ollama,"report":str(out.relative_to(ROOT))})
-    print(json.dumps(summary,indent=2,ensure_ascii=False)); print("Report:",out)
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(item, dict):
+            parsed.append(item)
+    return parsed
+
+
+def read_cowrie_events() -> tuple[list[dict[str, Any]], str | None]:
+    # Keep data in the named Docker volume; never mount the Docker socket or host root.
+    find = docker_compose(
+        ["exec", "-T", "cowrie", "sh", "-lc",
+         "find /cowrie/var/log/cowrie -type f"],
+        capture=True, timeout=30,
+    )
+    if find.returncode:
+        return [], "Cowrie neběží nebo zatím nejsou dostupné jeho logy."
+    names = [
+        name.strip() for name in find.stdout.splitlines()
+        if name.strip().endswith((".json", ".jsonl"))
+    ][-MAX_EVENT_FILES:]
+    events: list[dict[str, Any]] = []
+    for name in names:
+        # File names originate from find inside the fixed Cowrie log directory.
+        if not name.startswith("/cowrie/var/log/cowrie/") or any(c in name for c in (";", "|", "\n", "\r")):
+            continue
+        result = docker_compose(
+            ["exec", "-T", "cowrie", "sh", "-lc",
+             'test "$(wc -c < "$1")" -le "$2" && cat "$1"', "honey-honey",
+             name, str(MAX_FILE_BYTES)],
+            capture=True, timeout=30,
+        )
+        if result.returncode == 0:
+            events.extend(parse_json_lines(result.stdout))
+        if len(events) >= MAX_EVENTS:
+            break
+    return events[-MAX_EVENTS:], None
+
+
+def ollama_summary(summary: dict[str, Any]) -> str:
+    env = load_env()
+    host = env.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    model = env.get("OLLAMA_MODEL", "qwen2.5:7b")
+    if not host.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]", "https://")):
+        raise RuntimeError("OLLAMA_HOST musí být localhost nebo explicitně zabezpečený HTTPS endpoint.")
+    prompt = (
+        "Jsi analytik obranné honeypot telemetrie. Shrň pouze poskytnutá metadata. "
+        "Neprováděj atribuci osob, neurčuj identitu útočníka a odliš fakta od hypotéz. "
+        "Uveď limity dat a praktická obranná doporučení. Vstup JSON:\n"
+        + json.dumps(summary, ensure_ascii=False)[:18000]
+    )
+    request = urllib.request.Request(
+        host + "/api/generate",
+        data=json.dumps({"model": model, "prompt": prompt, "stream": False}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=90) as response:
+        payload = json.loads(response.read())
+    return str(payload.get("response", ""))
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    try:
+        events, warning = read_cowrie_events()
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+        events, warning = [], str(exc)
+    counts: dict[str, int] = {}
+    for event in events:
+        event_type = str(event.get("eventid", "unknown"))
+        counts[event_type] = counts.get(event_type, 0) + 1
+    fields = ("eventid", "src_ip", "username", "protocol", "input", "session")
+    summary: dict[str, Any] = {
+        "generated_at": utc_now(),
+        "events_parsed": len(events),
+        "event_types": counts,
+        "sample_events": [
+            {key: event.get(key) for key in fields if key in event}
+            for event in events[-30:]
+        ],
+        "warning": warning,
+        "privacy_note": "Source IP and submitted usernames may be personal data; restrict report access.",
+    }
+    if args.ollama and events:
+        try:
+            summary["local_llm_summary"] = ollama_summary(summary)
+        except (OSError, urllib.error.URLError, TimeoutError, ValueError, RuntimeError) as exc:
+            summary["local_llm_error"] = str(exc)
+    _, report_dir = ensure_dirs()
+    output = report_dir / f"analysis-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
+    output.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    audit("analyze", {"events": len(events), "ollama": args.ollama, "report": str(output.relative_to(ROOT))})
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    print(f"Report: {output}")
     return 0
 
-def report(_):
-    audit, report_dir=dirs(); records=[]
-    if audit.exists():
-        for line in audit.read_text(encoding="utf-8",errors="replace").splitlines():
-            try: records.append(json.loads(line))
-            except json.JSONDecodeError: pass
-    payload={"generated_at":now(),"project":"honey-honey","audit_event_count":len(records),"events":records[-5000:]}
-    out=report_dir/f"audit-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-    out.write_text(json.dumps(payload,indent=2,ensure_ascii=False),encoding="utf-8")
-    print("Audit report:",out); return 0
 
-def main():
-    parser=argparse.ArgumentParser(description="Honey Honey — portable honeynet controller")
-    sub=parser.add_subparsers(dest="command",required=True)
-    for name,fn,desc in [("doctor",doctor,"Kontrola závislostí"),("init",init,"Inicializace"),
-                         ("up",up,"Spuštění"),("down",down,"Zastavení"),("status",status,"Stav"),
-                         ("config",config_cmd,"Konfigurace bez tajných údajů"),("report",report,"Export auditu")]:
-        q=sub.add_parser(name,help=desc); q.set_defaults(func=fn)
-    q=sub.add_parser("logs"); q.add_argument("--follow",action="store_true"); q.set_defaults(func=logs)
-    q=sub.add_parser("analyze"); q.add_argument("--ollama",action="store_true"); q.set_defaults(func=analyze)
-    args=parser.parse_args()
-    try: return args.func(args)
-    except KeyboardInterrupt: print("\nPřerušeno.",file=sys.stderr); return 130
-    except (RuntimeError,OSError,ValueError) as e: print(f"ERROR: {e}",file=sys.stderr); return 1
+def cmd_report(_: argparse.Namespace) -> int:
+    audit_file, report_dir = ensure_dirs()
+    records = parse_json_lines(audit_file.read_text(encoding="utf-8", errors="replace")) if audit_file.exists() else []
+    payload = {
+        "generated_at": utc_now(),
+        "project": "honey-honey",
+        "audit_event_count": len(records),
+        "events": records[-5000:],
+    }
+    output = report_dir / f"audit-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
+    output.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Audit report: {output}")
+    return 0
 
-if __name__=="__main__": raise SystemExit(main())
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Honey Honey — portable honeynet controller")
+    sub = parser.add_subparsers(dest="command", required=True)
+    commands: Iterable[tuple[str, Any, str]] = (
+        ("init", cmd_init, "Inicializace lokálních dat"),
+        ("doctor", cmd_doctor, "Kontrola závislostí a bezpečné konfigurace"),
+        ("up", cmd_up, "Spuštění Cowrie honeypotu"),
+        ("down", cmd_down, "Zastavení honeypotu"),
+        ("status", cmd_status, "Stav kontejnerů"),
+        ("config", None, "Výpis bezpečných konfiguračních hodnot"),
+        ("report", cmd_report, "Export CLI auditu do JSON"),
+    )
+    for name, function, help_text in commands:
+        subparser = sub.add_parser(name, help=help_text)
+        if name == "config":
+            subparser.set_defaults(func=cmd_config)
+        else:
+            subparser.set_defaults(func=function)
+    logs = sub.add_parser("logs", help="Zobrazení Cowrie logů")
+    logs.add_argument("--follow", action="store_true", help="Sledovat průběžně")
+    logs.set_defaults(func=cmd_logs)
+    analyze = sub.add_parser("analyze", help="Lokální souhrn Cowrie událostí")
+    analyze.add_argument("--ollama", action="store_true", help="Použít lokální Ollama LLM")
+    analyze.set_defaults(func=cmd_analyze)
+    return parser
+
+
+def cmd_config(_: argparse.Namespace) -> int:
+    env = load_env()
+    safe = {
+        "HONEYPOT_BIND": env.get("HONEYPOT_BIND", "127.0.0.1"),
+        "COWRIE_SSH_PORT": env.get("COWRIE_SSH_PORT", "2222"),
+        "COWRIE_TELNET_PORT": env.get("COWRIE_TELNET_PORT", "2223"),
+        "OLLAMA_MODEL": env.get("OLLAMA_MODEL", "qwen2.5:7b"),
+    }
+    print(json.dumps(safe, indent=2, ensure_ascii=False))
+    audit("config")
+    return 0
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    try:
+        return int(args.func(args))
+    except KeyboardInterrupt:
+        print("\nPřerušeno.", file=sys.stderr)
+        return 130
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
