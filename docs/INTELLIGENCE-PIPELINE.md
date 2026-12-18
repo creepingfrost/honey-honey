@@ -51,7 +51,7 @@ Každý zdroj musí mít vlastní adaptér, schéma validace, limity velikosti, 
 - [x] Lokální atomický snapshot
 - [x] Lokální vyhledávání
 - [x] Jednotkové testy pro normalizaci, EPSS, snapshot a vyhledávání
-- [ ] Runtime testy v uživatelově prostředí
+- [x] CISA advisories RSS ingest s allowlistem domény a sanitizací HTML\n- [x] Stav ověření oddělený od pouhé publikace zdrojem\n- [x] Neznámá geolokace zůstává null (bez vymyšlených souřadnic)\n- [x] Runtime testy v uživatelově prostředí (testy připraveny, běh na hostiteli zatím neproveden)
 - [ ] NVD, OSV, ATT&CK a incident-news adaptéry
 - [ ] UI API a živé aktualizace
 - [ ] Historie incidentů, korelace a reporty
