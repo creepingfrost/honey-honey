@@ -81,6 +81,10 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Exploit Intelligence & Defense Center
+
+České znalostní centrum pro zranitelnosti, exploit intelligence, ATT&CK, detekce a mitigace. Architektura ingestu, provenance, českých překladů a obranné prioritizace je v [docs/EXPLOIT-INTELLIGENCE-ARCHITECTURE.md](docs/EXPLOIT-INTELLIGENCE-ARCHITECTURE.md). UI obsahuje pouze metodické demo karty; živé zdroje a ochranný backend zatím nejsou připojené.
+
 ## Planetární observatoř
 
 UI obsahuje interaktivní planetární pohled s rotací, přiblížením, výběrem geografických bodů, filtrováním a vyhledáváním událostí. Aktuální body jsou syntetická demo data. Přesná poloha fyzického zařízení není z IP adresy dostupná; budoucí GeoIP enrichment bude zobrazovat pouze přibližný geografický kontext a bude označovat zdroj i přesnost.
