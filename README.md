@@ -51,6 +51,16 @@ python honey.py logs --follow
 | `python honey.py report` | Export CLI auditu do JSON |
 | `python honey.py config` | Bezpečný výpis vybraných nastavení |
 
+## Lokální webová aplikace a API
+
+Spuštění rozhraní a read-only API pouze na loopback:
+```bash
+python news_feed.py sync
+python intel_feed.py sync
+python server.py
+```
+Otevřete `http://127.0.0.1:8765/`. API endpointy: `/api/health`, `/api/news`, `/api/intel`. Server naslouchá pouze na `127.0.0.1`; nevystavujte jej reverzní proxy ani veřejné síti bez samostatného bezpečnostního návrhu. UI se při běhu přes lokální server pokusí načíst synchronizované zprávy a KEV záznamy; při otevření HTML přímo ze souboru zůstává v demo režimu.
+
 ## Výstupy
 - `data/audit/events.jsonl` — audit příkazů řídicího CLI.
 - `reports/analysis-*.json` — souhrny Cowrie telemetrie.
