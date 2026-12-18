@@ -1,0 +1,12 @@
+project:
+  name: honey-honey
+  timezone: UTC
+honeypot:
+  provider: cowrie
+  enabled: true
+logging:
+  audit_file: data/audit/events.jsonl
+  reports_dir: reports
+security:
+  bind_address: 127.0.0.1
+  require_loopback_bind: true
