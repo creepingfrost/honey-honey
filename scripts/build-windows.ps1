@@ -23,6 +23,11 @@ if (-not (Test-Path $BuildPython)) {
 if ($LASTEXITCODE -ne 0) { throw 'Aktualizace pip selhala.' }
 & $BuildPython -m pip install -r .\packaging\windows\requirements-build.txt
 if ($LASTEXITCODE -ne 0) { throw 'Instalace PyInstalleru selhala.' }
+# Pokus o přednačtení veřejných feedů do portable balíčku. Síťová chyba build nezastaví.
+& python .\\news_feed.py sync
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Cyber News feed se nepodařilo synchronizovat; aplikace poběží s dostupnými lokálními daty.' }
+& python .\\intel_feed.py sync
+if ($LASTEXITCODE -ne 0) { Write-Warning 'CISA KEV/EPSS feed se nepodařilo synchronizovat; aplikace poběží s dostupnými lokálními daty.' }
 & $BuildPython -m PyInstaller --noconfirm --clean --onedir --name HoneyHoney --console --add-data "ui;ui" --add-data "data;data" desktop_launcher.py
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build selhal.' }
 $Exe = Join-Path $Root 'dist\HoneyHoney\HoneyHoney.exe'
