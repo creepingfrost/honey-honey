@@ -172,35 +172,35 @@ def parse_json_lines(content: str) -> list[dict[str, Any]]:
 
 
 def read_cowrie_events() -> tuple[list[dict[str, Any]], str | None]:
-    # Keep data in the named Docker volume; never mount the Docker socket or host root.
-    find = docker_compose(
-        ["exec", "-T", "cowrie", "sh", "-lc",
-         "find /cowrie/var/log/cowrie -type f"],
-        capture=True, timeout=30,
+    # The official Cowrie runtime image is distroless (no /bin/sh, find or cat).
+    # docker cp reads the persistent volume through the Docker API instead.
+    cache = ROOT / "data" / "cowrie-logs"
+    cache.mkdir(parents=True, exist_ok=True)
+    docker = shutil.which("docker")
+    if not docker:
+        return [], "Docker CLI nebylo nalezeno."
+    copied = subprocess.run(
+        [docker, "cp", "honey-honey-cowrie:/cowrie/cowrie-git/var/log/cowrie/.", str(cache)],
+        cwd=ROOT, text=True, capture_output=True, check=False, timeout=45,
     )
-    if find.returncode:
-        return [], "Cowrie neběží nebo zatím nejsou dostupné jeho logy."
-    names = [
-        name.strip() for name in find.stdout.splitlines()
-        if name.strip().endswith((".json", ".jsonl"))
-    ][-MAX_EVENT_FILES:]
+    if copied.returncode:
+        detail = (copied.stderr or copied.stdout).strip()
+        return [], "Cowrie logy nejsou dostupné; kontejner neběží nebo ještě nevytvořil logy. " + detail[:400]
+    files = sorted(
+        p for p in cache.rglob("*")
+        if p.is_file() and p.suffix.lower() in {".json", ".jsonl"}
+    )[-MAX_EVENT_FILES:]
     events: list[dict[str, Any]] = []
-    for name in names:
-        # File names originate from find inside the fixed Cowrie log directory.
-        if not name.startswith("/cowrie/var/log/cowrie/") or any(c in name for c in (";", "|", "\n", "\r")):
+    for path in files:
+        try:
+            if path.stat().st_size > MAX_FILE_BYTES:
+                continue
+            events.extend(parse_json_lines(path.read_text(encoding="utf-8", errors="replace")))
+        except OSError:
             continue
-        result = docker_compose(
-            ["exec", "-T", "cowrie", "sh", "-lc",
-             'test "$(wc -c < "$1")" -le "$2" && cat "$1"', "honey-honey",
-             name, str(MAX_FILE_BYTES)],
-            capture=True, timeout=30,
-        )
-        if result.returncode == 0:
-            events.extend(parse_json_lines(result.stdout))
         if len(events) >= MAX_EVENTS:
             break
     return events[-MAX_EVENTS:], None
-
 
 def ollama_summary(summary: dict[str, Any]) -> str:
     env = load_env()
