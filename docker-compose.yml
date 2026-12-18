@@ -18,10 +18,15 @@ services:
     pids_limit: 128
     mem_limit: 512m
     cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 networks:
   honeynet:
     driver: bridge
-    internal: false
+    internal: true
 volumes:
   cowrie-data:
