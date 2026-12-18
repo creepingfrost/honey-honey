@@ -7,12 +7,8 @@ Never downloads or executes exploit code, PoCs, attachments, or arbitrary URLs.
 from __future__ import annotations
 
 import argparse
-import csv
 import datetime as dt
-import gzip
-import io
 import json
-import os
 import re
 import sys
 import tempfile
@@ -29,7 +25,7 @@ EPSS_URL = "https://api.first.org/data/v1/epss"
 MAX_RESPONSE = 12 * 1024 * 1024
 MAX_CVES = 5000
 BATCH_SIZE = 100
-CVE_RE = re.compile(r"^CVE-\\d{4}-\\d{4,}$", re.I)
+CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$", re.I)
 
 
 class FeedError(RuntimeError):
@@ -172,8 +168,9 @@ def sync() -> dict[str, Any]:
     # Preserve reviewed Czech translations and analyst annotations across feed refreshes.
     for cve, record in normalized.items():
         old = previous_records.get(cve, {})
-        if old.get("translation_cs", {}).get("review_status") == "reviewed":
-            record["translation_cs"] = old["translation_cs"]
+        translation = old.get("translation_cs")
+        if isinstance(translation, dict) and translation.get("review_status") == "reviewed":
+            record["translation_cs"] = translation
         if isinstance(old.get("analyst_notes"), list):
             record["analyst_notes"] = old["analyst_notes"][:50]
     output = {
