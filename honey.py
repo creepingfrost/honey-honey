@@ -14,6 +14,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Iterable
 
+import detections
+
 ROOT = Path(__file__).resolve().parent
 ENV_FILE = ROOT / ".env"
 MAX_EVENT_FILES = 80
@@ -243,6 +245,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         counts[event_type] = counts.get(event_type, 0) + 1
     fields = ("eventid", "src_ip", "username", "protocol", "input", "session")
     summary: dict[str, Any] = {
+        "detections": detections.analyze_events(events),
         "generated_at": utc_now(),
         "events_parsed": len(events),
         "event_types": counts,
