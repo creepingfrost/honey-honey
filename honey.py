@@ -130,6 +130,12 @@ def cmd_doctor(_: argparse.Namespace) -> int:
 
 def cmd_up(_: argparse.Namespace) -> int:
     require_loopback()
+    validation = docker_compose(["config", "--quiet"], capture=True, timeout=30)
+    if validation.returncode:
+        message = (validation.stderr or validation.stdout).strip()
+        print("Compose config není validní: " + message, file=sys.stderr)
+        audit("up_rejected", {"reason": "compose_config_invalid"})
+        return validation.returncode
     result = docker_compose(["up", "-d", "--remove-orphans"])
     audit("up", {"exit_code": result.returncode})
     return result.returncode
