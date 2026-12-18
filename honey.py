@@ -73,7 +73,9 @@ def docker_compose(args: list[str], *, capture: bool = False, timeout: int = 120
 
 
 def require_loopback() -> None:
-    bind = load_env().get("HONEYPOT_BIND", "127.0.0.1")
+    # Docker Compose gives process environment variables precedence over .env.
+    # Validate the same effective value to prevent an environment override bypass.
+    bind = os.environ.get("HONEYPOT_BIND", load_env().get("HONEYPOT_BIND", "127.0.0.1"))
     if bind not in LOOPBACK_BINDS:
         raise RuntimeError(
             f"Bind '{bind}' odmítnut. Výchozí verze povoluje pouze loopback "
