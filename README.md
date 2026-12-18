@@ -81,6 +81,10 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Planetární observatoř
+
+UI obsahuje interaktivní planetární pohled s rotací, přiblížením, výběrem geografických bodů, filtrováním a vyhledáváním událostí. Aktuální body jsou syntetická demo data. Přesná poloha fyzického zařízení není z IP adresy dostupná; budoucí GeoIP enrichment bude zobrazovat pouze přibližný geografický kontext a bude označovat zdroj i přesnost.
+
 ## Zabezpečení hostitele a honeynetu
 
 Bezpečnostní model, Windows auditní skript a požadavky pro izolovaný veřejný senzor jsou v [docs/HOST-SECURITY-BASELINE.md](docs/HOST-SECURITY-BASELINE.md). Audit Windows spustíte přes `pwsh -NoProfile -File .\\scripts\\windows-security-audit.ps1`; volitelné změny vyžadují `-ApplySafeBaseline` a administrátorská oprávnění. Výchozí audit nic nemění.
