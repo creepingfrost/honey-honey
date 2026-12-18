@@ -81,6 +81,18 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Cyber News – první živý RSS zdroj
+
+Read-only sběr oficiálních CISA advisories je dostupný v `news_feed.py`. Položky se ukládají do lokálního `data/intel/cyber-news.json`, deduplikují podle GUID a obsahují zdroj, datum, původní odkaz a stav ověření. CISA publikace je označena jako `source_published`, nikoli automaticky jako potvrzený kybernetický incident.
+
+```bash
+python news_feed.py sync
+python news_feed.py status
+python news_feed.py search ransomware
+```
+
+Neznámé lokality zůstávají prázdné – systém si nevymýšlí souřadnice ani polohu útočníka. Aktuálně je připojen jeden oficiální zdroj; další redakční zdroje, korelace incidentů a propojení s UI jsou další fáze.
+
 ## Živá obranná CVE intelligence
 
 První read-only ingest je dostupný v `intel_feed.py`. Synchronizuje oficiální katalog CISA KEV a pro uvedená CVE dohledává EPSS od FIRST. Stahují se pouze strukturovaná metadata; PoC ani exploit kód se nestahuje ani nespouští.
