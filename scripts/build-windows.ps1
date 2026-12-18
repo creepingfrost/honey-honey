@@ -32,6 +32,21 @@ if ($LASTEXITCODE -ne 0) { Write-Warning 'CISA KEV/EPSS feed se nepodařilo sync
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build selhal.' }
 $Exe = Join-Path $Root 'dist\HoneyHoney\HoneyHoney.exe'
 if (-not (Test-Path $Exe)) { throw "Výstupní EXE nebyl nalezen: $Exe" }
+# Vytvoř zástupce na skutečné ploše uživatele (včetně přesměrované/OneDrive plochy).
+$Desktop = [Environment]::GetFolderPath('Desktop')
+if ([string]::IsNullOrWhiteSpace($Desktop) -or -not (Test-Path $Desktop)) {
+    Write-Warning 'Cestu k ploše se nepodařilo zjistit; zástupce nebyl vytvořen.'
+} else {
+    $ShortcutPath = Join-Path $Desktop 'Honey Honey.lnk'
+    $Shell = New-Object -ComObject WScript.Shell
+    $Shortcut = $Shell.CreateShortcut($ShortcutPath)
+    $Shortcut.TargetPath = $Exe
+    $Shortcut.WorkingDirectory = Split-Path $Exe -Parent
+    $Shortcut.Description = 'Spustí lokální Honey Honey Cybersecurity Workstation'
+    $Shortcut.IconLocation = "$Exe,0"
+    $Shortcut.Save()
+    Write-Host "Zástupce na ploše vytvořen: $ShortcutPath" -ForegroundColor Green
+}
 Write-Host ''
 Write-Host "Build hotov: $Exe" -ForegroundColor Green
-Write-Host 'Distribuujte celou složku dist\HoneyHoney, ne samotné EXE.'
+Write-Host 'Na ploše najdeš ikonu Honey Honey. Pro přenos kopíruj celou složku dist\HoneyHoney.'
