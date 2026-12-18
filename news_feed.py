@@ -111,7 +111,7 @@ def fetch_feed(name: str, url: str) -> list[dict[str, Any]]:
             "severity": "unknown",
             "location": None,
             "coordinates": None,
-            "cves": sorted(set(re.findall(r"CVE-\\d{4}-\\d{4,}", title + " " + description, re.I))),
+            "cves": sorted(set(re.findall(r"CVE-\d{4}-\d{4,}", title + " " + description, re.I))),
             "collected_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         })
     return items
