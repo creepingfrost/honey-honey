@@ -51,6 +51,10 @@ python honey.py logs --follow
 | `python honey.py report` | Export CLI auditu do JSON |
 | `python honey.py config` | Bezpečný výpis vybraných nastavení |
 
+## Behaviorální detekce Cowrie
+
+Příkaz `python honey.py analyze` nyní přidává deterministické signály pro neúspěšná přihlášení, interaktivní shell a vybrané vzory zjišťování systému, souborů, procesů a síťových nástrojů. Signály mají orientační mapování na MITRE ATT&CK a obsahují výslovné limity. Cowrie je emulovaný systém: přijaté přihlášení není důkazem kompromitace hostitele. Pravidla jsou heuristická a vyžadují ověření analytikem.
+
 ## Lokální webová aplikace a API
 
 Spuštění rozhraní a read-only API pouze na loopback:
