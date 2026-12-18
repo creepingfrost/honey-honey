@@ -81,5 +81,9 @@ python -m py_compile honey.py
 - Nepoužívejte skutečná hesla, klíče ani osobní data.
 - Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
+## Vlastní bezpečnostní nástroje
+
+Projekt se rozvíjí směrem k modulární bezpečnostní workstation. Produktový návrh registru nástrojů, platformních adaptérů a modulu Wireless Lab je v [`docs/TOOLING-ARCHITECTURE.md`](docs/TOOLING-ARCHITECTURE.md). Wireless Lab je zatím návrh a položka v UI preview, nikoli hotový skener.
+
 ## Licence
 MIT.
