@@ -1,6 +1,12 @@
 name: Android debug APK
 
 on:
+  push:
+    branches:
+      - feature/active
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-debug-apk.yml'
   workflow_dispatch:
 
 permissions:
