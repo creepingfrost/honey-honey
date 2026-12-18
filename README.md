@@ -1,15 +1,16 @@
 # Honey Honey — portable honeynet
 
-Lokální honeynet pro pozorování automatizovaných SSH/Telnet pokusů. Stejné CLI funguje v Termuxu, Linuxu a PowerShellu 7. Senzorem je Cowrie v Dockeru; výstupy a audit zůstávají lokálně.
+Lokální honeynet pro sledování SSH/Telnet interakcí pomocí Cowrie. Řídicí CLI je napsané v Pythonu a funguje v PowerShellu 7, Linuxu i Termuxu. Výchozí nastavení je záměrně lokální a bezpečné.
 
-> **Bezpečný default:** porty jsou publikovány jen na 127.0.0.1. Projekt nic automaticky nevystavuje do LAN ani internetu. Pro veřejný provoz použijte dedikovaný izolovaný host a samostatné bezpečnostní posouzení.
+> **Důležité:** výchozí bind je pouze `127.0.0.1`, takže senzor není dosažitelný z internetu. Veřejné nasazení není součástí této bezpečné výchozí konfigurace. Neprovozujte honeypot na produkčním stroji nebo síti.
 
 ## Požadavky
 - Python 3.10+
 - Docker Engine + Docker Compose plugin
-- PowerShell 7 na Windows; v Termuxu Python a Docker CLI připojené k dostupnému Docker daemonu
+- PowerShell 7 na Windows
+- Termux: Python a Docker CLI připojené k dostupnému Docker daemonu
 
-**Poznámka k Androidu:** běžný Termux sám o sobě neposkytuje plnohodnotný Docker Engine. Použijte vzdálený Linux Docker host a nakonfigurujte Docker context/DOCKER_HOST. Nespouštějte honeypot na telefonu bez ověření izolace.
+Běžný Termux neposkytuje plnohodnotný Docker Engine. Pro Android použijte vzdálený izolovaný Linux Docker host a nakonfigurujte Docker context nebo `DOCKER_HOST`. Telefon může ovládat vzdálený host, ale kontejnery běží na něm.
 
 ## PowerShell 7
 ```powershell
@@ -17,6 +18,7 @@ git clone https://github.com/creepingfrost/honey-honey.git
 cd honey-honey
 pwsh -File .\scripts\setup.ps1
 python .\honey.py doctor
+python .\honey.py init
 python .\honey.py up
 python .\honey.py status
 python .\honey.py logs --follow
@@ -29,6 +31,7 @@ git clone https://github.com/creepingfrost/honey-honey.git
 cd honey-honey
 bash scripts/termux-setup.sh
 python honey.py doctor
+python honey.py init
 python honey.py up
 python honey.py status
 python honey.py logs --follow
@@ -37,38 +40,46 @@ python honey.py logs --follow
 ## CLI
 | Příkaz | Funkce |
 |---|---|
-| python honey.py init | Vytvoří lokální konfiguraci a adresáře |
-| python honey.py doctor | Kontrola Pythonu, Docker Compose a daemonu |
-| python honey.py up | Spustí Cowrie |
-| python honey.py down | Zastaví stack |
-| python honey.py status | Stav kontejneru |
-| python honey.py logs | Výpis logů |
-| python honey.py logs --follow | Průběžné logy |
-| python honey.py report | Vygeneruje lokální JSON report |
-| python honey.py analyze | Lokální souhrn Cowrie událostí |
-| python honey.py analyze --ollama | Volitelný souhrn přes lokální Ollama LLM |
-| python honey.py config | Bezpečný výpis konfigurace bez tajných hodnot |
+| `python honey.py doctor` | Kontrola Pythonu, Docker Compose, daemonu a loopback bindu |
+| `python honey.py init` | Vytvoří lokální konfiguraci a adresáře |
+| `python honey.py up` | Spustí Cowrie |
+| `python honey.py down` | Zastaví stack |
+| `python honey.py status` | Stav kontejneru |
+| `python honey.py logs --follow` | Průběžné logy |
+| `python honey.py analyze` | Lokální souhrn Cowrie událostí |
+| `python honey.py analyze --ollama` | Souhrn pomocí lokální Ollama |
+| `python honey.py report` | Export CLI auditu do JSON |
+| `python honey.py config` | Bezpečný výpis vybraných nastavení |
 
 ## Výstupy
-- data/audit/events.jsonl — audit příkazů řídicího CLI.
-- reports/ — lokální reporty a analytické souhrny.
-- Cowrie používá vlastní Docker volume; data zůstávají zachována i po restartu kontejneru.
+- `data/audit/events.jsonl` — audit příkazů řídicího CLI.
+- `reports/analysis-*.json` — souhrny Cowrie telemetrie.
+- `reports/audit-*.json` — export auditní historie.
+- Cowrie události jsou v pojmenovaném Docker volume `cowrie-data`.
 
-## AI bez povinného API billing
-Analýza funguje i bez LLM. Volitelná integrace používá lokální Ollama endpoint, nic neposílá do placeného cloudu. Nastavte v .env:
+## Lokální AI bez API billing
+Analýza funguje i bez LLM. Volitelná integrace používá lokální Ollama endpoint:
 ```dotenv
 OLLAMA_HOST=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:7b
 ```
-Model stáhněte samostatně přes Ollama. Placené cloudové API není pro běžný provoz potřeba.
+Model stáhněte samostatně přes Ollama. Placené cloudové API není potřeba.
 
-## Bezpečnost
-- Nezadávejte do honeypotu reálná hesla, klíče ani osobní data.
-- Kontejner nemá Docker socket ani přístup k hostitelským souborům mimo svůj datový volume.
+## Testy
+```bash
+python -m unittest discover -s tests -v
+python -m py_compile honey.py
+```
+
+## Bezpečnostní model
 - Výchozí bind je loopback; CLI odmítne ne-loopback bind.
-- Neprovozujte honeypot na produkční síti ani na zařízení s citlivými daty.
-- Logy mohou obsahovat IP adresy a pokusy o přihlášení. Omezte přístup a nastavte retenční politiku.
-- Před veřejným nasazením proveďte samostatné review firewallu, izolace a pravidel poskytovatele.
+- Docker síť je interní a kontejner nemá běžný odchozí přístup do internetu.
+- Kontejner nemá Docker socket ani mount hostitelského root filesystemu.
+- Root filesystem kontejneru je read-only; zapisovat lze do Cowrie volume a do tmpfs.
+- Limity kontejneru: 512 MiB RAM, 1 CPU a 128 procesů.
+- Logy mohou obsahovat IP adresy, uživatelská jména a vstupy. Chraňte je jako potenciálně osobní údaje.
+- Nepoužívejte skutečná hesla, klíče ani osobní data.
+- Před jakýmkoli veřejným nasazením proveďte samostatný bezpečnostní návrh, firewall review a ověření izolace.
 
 ## Licence
 MIT.
