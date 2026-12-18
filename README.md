@@ -142,3 +142,13 @@ Projekt se rozvíjí směrem k modulární bezpečnostní workstation. Produktov
 
 ## Licence
 MIT.
+
+
+## Testovací desktop build a Android companion
+
+Návod pro vytvoření portable Windows balíčku a testovacího Android APK je v [docs/BUILD-AND-MANUAL-TEST.md](docs/BUILD-AND-MANUAL-TEST.md).
+
+- Windows: `powershell -ExecutionPolicy Bypass -File .\\scripts\\build-windows.ps1` — výstup v `dist/HoneyHoney/`.
+- Android: otevřete `android/` v Android Studio, proveďte Gradle Sync a použijte **Build > Build Bundle(s) / APK(s) > Build APK(s)**. Alternativně spusťte `.\\scripts\\build-android.ps1`, pokud je Gradle 8.9+ v PATH.
+
+Android APK je zatím frontendový WebView companion pro ruční UI testování; Python API, Docker a Cowrie v něm neběží. Build artefakty nejsou commitovány do repozitáře.
