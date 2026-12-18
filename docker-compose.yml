@@ -3,11 +3,13 @@ services:
     image: cowrie/cowrie:latest
     container_name: honey-honey-cowrie
     restart: unless-stopped
+    environment:
+      COWRIE_TELNET_ENABLED: "yes"
     ports:
       - "${HONEYPOT_BIND:-127.0.0.1}:${COWRIE_SSH_PORT:-2222}:2222"
       - "${HONEYPOT_BIND:-127.0.0.1}:${COWRIE_TELNET_PORT:-2223}:2223"
     volumes:
-      - cowrie-data:/cowrie/var
+      - cowrie-data:/cowrie/cowrie-git/var
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
