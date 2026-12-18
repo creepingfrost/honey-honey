@@ -25,8 +25,15 @@ class HoneyTests(unittest.TestCase):
                 honey.require_loopback()
 
     def test_safe_bind_accepts_localhost(self):
-        with patch.object(honey, "load_env", return_value={"HONEYPOT_BIND": "127.0.0.1"}):
-            honey.require_loopback()
+        with patch.dict("os.environ", {"HONEYPOT_BIND": "127.0.0.1"}):
+            with patch.object(honey, "load_env", return_value={}):
+                honey.require_loopback()
+
+    def test_environment_override_cannot_bypass_loopback_guard(self):
+        with patch.dict("os.environ", {"HONEYPOT_BIND": "0.0.0.0"}):
+            with patch.object(honey, "load_env", return_value={"HONEYPOT_BIND": "127.0.0.1"}):
+                with self.assertRaises(RuntimeError):
+                    honey.require_loopback()
 
     def test_audit_record_is_json_serializable(self):
         sample = {"timestamp": "2026-01-01T00:00:00+00:00", "action": "test", "details": {}}
